@@ -392,21 +392,20 @@
 
       const data = customFieldUpdatePayload(formData, editingField);
 
-      // Convert config to options format expected by backend
+      // Convert config to the parsed options object expected by v2 custom-fields API
       if (processedConfig.selectOptions) {
-        data.options = JSON.stringify(processedConfig.selectOptions);
+        data.options = processedConfig.selectOptions;
       } else if (formData.field_type === 'asset') {
-        // Asset fields store config as JSON in options
-        data.options = JSON.stringify({
+        data.options = {
           asset_set_id: processedConfig.asset_set_id,
           ql_query: processedConfig.ql_query,
           multi: processedConfig.multi
-        });
+        };
       } else if (formData.field_type === 'linking') {
-        data.options = JSON.stringify(processedConfig.linkingOptions);
+        data.options = processedConfig.linkingOptions;
       } else if (formData.field_type === 'money') {
-        // An empty options string means the field accepts per-value currencies.
-        data.options = moneyCurrency ? JSON.stringify({ currency: moneyCurrency }) : '';
+        // Null options means the field accepts per-value currencies.
+        data.options = moneyCurrency ? { currency: moneyCurrency } : null;
       }
 
       let saveResult = null;
